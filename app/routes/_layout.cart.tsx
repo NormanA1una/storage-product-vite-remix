@@ -6,7 +6,7 @@ import { Suggested } from "~/layouts/shopping-cart/suggested";
 import supabase from "~/utils/supabase";
 
 export const loader = async (_params: LoaderFunctionArgs) => {
-  let query = supabase.from("products").select().eq("suggested", "TRUE");
+  let query = supabase.from("products").select().eq("suggested", true);
   query = query.order("name", { ascending: true });
 
   try {
@@ -30,7 +30,7 @@ export default function CartPage() {
     <>
       <HeroCart />
       <Cart phoneNumber={data.phoneNumber} />
-      <Suggested products={dataLoader.data as Product[]} />
+      <Suggested products={(dataLoader.data as Product[]) || []} />
     </>
   );
 }

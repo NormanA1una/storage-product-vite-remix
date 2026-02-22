@@ -1,12 +1,13 @@
 import { css } from "@emotion/css";
-import { Badges } from "../badges";
-import { Paragraph } from "../typography/paragraph";
-import { useState } from "react";
-import { Button } from "../button";
-import { useToast } from "~/context/toast-context";
-import { Icons } from "../icons";
 import { useNavigate } from "@remix-run/react";
+import { useState } from "react";
 import { useCart } from "~/context/cart-context";
+import { useToast } from "~/context/toast-context";
+import { formatNio } from "~/utils/formatters";
+import { Badges } from "../badges";
+import { Button } from "../button";
+import { Icons } from "../icons";
+import { Paragraph } from "../typography/paragraph";
 
 export const ProductCard = ({
   promo,
@@ -39,7 +40,7 @@ export const ProductCard = ({
         img: imgSrc,
         stock: stock,
         name: product,
-        price: promo && discountPrice ? +discountPrice : +normalPrice,
+        price: promo && discountPrice ? Number(discountPrice) : normalPrice,
         amount: quantity,
         img_description: imgAlt,
       });
@@ -213,6 +214,10 @@ export const ProductCard = ({
       textDecorationLine: "line-through",
     }),
 
+    highlightPrice: css({
+      color: "#E13636",
+    }),
+
     normalPrice: css({
       color: "#0E8499",
     }),
@@ -294,15 +299,15 @@ export const ProductCard = ({
                   weight="regular"
                   classname={productCardStyles.discountPrice}
                 >
-                  C${normalPrice}
+                  {formatNio(normalPrice)}
                 </Paragraph>
 
                 <Paragraph
                   variant="xl"
                   weight="semi-bold"
-                  classname={productCardStyles.normalPrice}
+                  classname={productCardStyles.highlightPrice}
                 >
-                  C${discountPrice}
+                  {formatNio(Number(discountPrice))}
                 </Paragraph>
               </>
             ) : (
@@ -311,7 +316,7 @@ export const ProductCard = ({
                 weight="semi-bold"
                 classname={productCardStyles.normalPrice}
               >
-                C${normalPrice}
+                {formatNio(Number(normalPrice))}
               </Paragraph>
             )}
           </div>

@@ -1,18 +1,9 @@
-type Category =
-  | "Consumo"
-  | "Uso personal"
-  | "Jugos"
-  | "Agua"
-  | "Cerveza"
-  | "Gaseosas"
-  | "Licor"
-  | "Limpieza y Hogar"
-  | "Energizantes"
-  | "Plásticos y Descartables"
-  | "Cigarros"
-  | "Helados"
-  | "Snacks"
-  | "";
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  icon_url?: string;
+}
 
 type Typography = {
   variant?:
@@ -39,7 +30,7 @@ type StarProduct = {
   promo: boolean;
   stock: string;
   product: string;
-  normalPrice: string;
+  normalPrice: number;
   discountPrice: string;
 };
 
@@ -50,11 +41,12 @@ type Product = {
   image: string;
   image_description: string;
   name: string;
-  price: string;
+  price: number;
   tag: string;
   status: boolean;
-  categories: string;
-  start_product: true;
+  category_id: string;
+  category?: Category;
+  is_star_product: boolean;
   price_discount: number;
 };
 
@@ -68,12 +60,16 @@ type CartProduct = {
 };
 
 type ProductsProps = {
-  dataLoader: PostgrestSingleResponse<any[]>;
+  dataLoader: import("@supabase/supabase-js").PostgrestSingleResponse<
+    Product[]
+  >;
+  categories: Category[];
   queryPage: string;
   q: string;
 };
 
 type CategoriesButtonsProps = {
+  categories: Category[];
   categoryP?: string;
   setCategory: React.Dispatch<React.SetStateAction<string>>;
   currentPage: number;
@@ -82,7 +78,7 @@ type CategoriesButtonsProps = {
 };
 
 type CategoryButtonProps = {
-  category: string;
+  category: Category;
   categoryP?: string;
   setCategory: React.Dispatch<React.SetStateAction<string>>;
 };

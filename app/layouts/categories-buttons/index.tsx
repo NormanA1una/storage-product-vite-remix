@@ -2,26 +2,10 @@ import "./style.css";
 
 import { css } from "@emotion/css";
 import { useState } from "react";
-import { CategoryButton } from "./category-button";
 import { Button } from "~/components/button";
 
-const CATEGORIES = [
-  "Consumo",
-  "Uso personal",
-  "Jugos",
-  "Agua",
-  "Cerveza",
-  "Gaseosas",
-  "Licor",
-  "Limpieza y Hogar",
-  "Energizantes",
-  "Plásticos y Descartables",
-  "Cigarros",
-  "Helados",
-  "Snacks",
-];
-
 export const CategoriesButtons = ({
+  categories,
   categoryP,
   currentPage,
   setCategory,
@@ -83,19 +67,19 @@ export const CategoriesButtons = ({
       >
         Todos los productos
       </Button>
-      {CATEGORIES.map((category, i) => {
+      {categories.map((category) => {
         return (
           <Button
             onClick={() => {
-              setCategory(category);
-              paramHandler(category);
+              setCategory(category.name);
+              paramHandler(category.slug);
             }}
-            key={i}
+            key={category.id}
             variant="link"
             className={categoriesButtonsStyles.buttonCategory}
-            active={categoryP === category}
+            active={categoryP === category.name}
           >
-            {category}
+            {category.name}
           </Button>
         );
       })}

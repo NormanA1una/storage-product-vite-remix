@@ -10,7 +10,7 @@ export const CategoryButton = ({
   const [searchParams, setSearchParams] = useSearchParams();
 
   const onFilterHandler = () => {
-    if (categoryP === category) {
+    if (categoryP === category.name) {
       return true;
     }
 
@@ -33,12 +33,12 @@ export const CategoryButton = ({
     <Button
       variant="primary"
       onClick={() => {
-        setCategory(category);
-        paramHandler(category);
+        setCategory(category.name);
+        paramHandler(category.slug);
       }}
       style={onFilterHandler() ? activeFilterStyle : undefined}
     >
-      {category}
+      {category.name}
     </Button>
   );
 };

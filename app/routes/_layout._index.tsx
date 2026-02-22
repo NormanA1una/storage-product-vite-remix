@@ -10,8 +10,8 @@ export const loader = async () => {
   let query = supabase
     .from("products")
     .select()
-    .eq("start_product", "TRUE")
-    .neq("suggested", "TRUE");
+    .eq("is_star_product", true)
+    .neq("suggested", true);
   query = query.order("name", { ascending: true });
 
   try {
@@ -31,7 +31,7 @@ export default function Index() {
     <div>
       <HomeHero phoneNumber={data.phoneNumber} />
       <TitoSection phoneNumber={data.phoneNumber} />
-      <StarProducts products={dataLoader.data as Product[]} />
+      <StarProducts products={(dataLoader.data || []) as Product[]} />
       <SocialMedia />
       <VisitUs />
     </div>

@@ -1,32 +1,14 @@
-import { useState } from "react";
 import { css } from "@emotion/css";
+import { useState } from "react";
 import { Paragraph } from "../typography/paragraph";
 
+import { ChevronDown } from "lucide-react";
 import Select, {
-  ActionMeta,
   DropdownIndicatorProps,
   OptionProps,
   SingleValue,
-  components,
+  components
 } from "react-select";
-import { ChevronDown } from "lucide-react";
-
-const CATEGORIES = [
-  { value: "", label: "Todas las categorías" },
-  { value: "Consumo", label: "Consumo" },
-  { value: "Uso personal", label: "Uso personal" },
-  { value: "Jugos", label: "Jugos" },
-  { value: "Agua", label: "Agua" },
-  { value: "Cerveza", label: "Cerveza" },
-  { value: "Gaseosas", label: "Gaseosas" },
-  { value: "Licor", label: "Licor" },
-  { value: "Limpieza y Hogar", label: "Limpieza y Hogar" },
-  { value: "Energizantes", label: "Energizantes" },
-  { value: "Plásticos y Descartables", label: "Plásticos y Descartables" },
-  { value: "Cigarros", label: "Cigarros" },
-  { value: "Helados", label: "Helados" },
-  { value: "Snacks", label: "Snacks" },
-];
 
 const DropdownIndicator = (props: DropdownIndicatorProps<any, false>) => {
   return (
@@ -89,10 +71,15 @@ const CustomOption = (props: OptionProps<any, false>) => {
 };
 
 export const CategoriesMobile = ({
+  categories,
   currentPage,
   setCategory,
   setSearchParams,
 }: CategoriesButtonsProps) => {
+  const selectCategories = [
+    { value: "", label: "Todas las categorías", slug: "" },
+    ...categories.map((cat) => ({ value: cat.name, label: cat.name, slug: cat.slug })),
+  ];
   const [page, setPage] = useState(currentPage);
 
   const categoriesStyles = {
@@ -129,13 +116,14 @@ export const CategoriesMobile = ({
   };
 
   const handleSelectChange = (
-    selectedOption: SingleValue<{ value: string; label: string }>
+    selectedOption: SingleValue<{ value: string; label: string; slug: string }>
   ) => {
     if (!selectedOption) return null;
 
-    if (selectedOption.value === "") return resetPageHandler();
+    if (selectedOption.slug === "") return resetPageHandler();
 
-    return paramHandler(selectedOption.value);
+    setCategory(selectedOption.value);
+    return paramHandler(selectedOption.slug);
   };
 
   return (
@@ -177,7 +165,7 @@ export const CategoriesMobile = ({
               zIndex: 11,
             }),
           }}
-          options={CATEGORIES}
+          options={selectCategories}
           placeholder="Selecciona una categoria"
           onChange={handleSelectChange}
         />

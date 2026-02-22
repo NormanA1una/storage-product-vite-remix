@@ -135,7 +135,7 @@ export const StarProducts = ({ products }: StartProductsProps) => {
                 imgSrc={product.image}
                 imgAlt={product.image_description}
                 promo={product.price_discount > 0}
-                star={product.start_product}
+                star={product.is_star_product}
                 stock={product.tag}
                 product={product.name}
                 normalPrice={product.price}

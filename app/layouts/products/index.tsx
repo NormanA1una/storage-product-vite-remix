@@ -1,3 +1,4 @@
+import { css } from "@emotion/css";
 import {
   Await,
   useLocation,
@@ -6,20 +7,19 @@ import {
   useSubmit,
 } from "@remix-run/react";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { Button } from "~/components/button";
+import { CategoriesMobile } from "~/components/categories-mobile";
+import { useCart } from "~/context/cart-context";
 import { useDebounce } from "~/hooks/useDebounce";
-import { FallBackIndex } from "../fallback";
 import { CategoriesButtons } from "../categories-buttons";
+import { FallBackIndex } from "../fallback";
 import { ProductList } from "../products-list";
 import { PaginationProducts } from "../products-list/pagination";
-import { css } from "@emotion/css";
 import { SearchBar } from "../products-list/search-bar";
-import { CategoriesMobile } from "~/components/categories-mobile";
-import { Button } from "~/components/button";
-import { useCart } from "~/context/cart-context";
 
 const ITEM_PER_PAGE = 19;
 
-export const Products = ({ dataLoader, queryPage, q }: ProductsProps) => {
+export const Products = ({ dataLoader, queryPage, q, categories }: ProductsProps) => {
   const [category, setCategory] = useState("");
   let [page, setPage] = useState(queryPage);
   const [_searchParams, setSearchParams] = useSearchParams();
@@ -216,6 +216,7 @@ export const Products = ({ dataLoader, queryPage, q }: ProductsProps) => {
           {/* categories */}
           <div>
             <CategoriesButtons
+              categories={categories}
               categoryP={category}
               currentPage={+page}
               setCategory={setCategory}
@@ -260,6 +261,7 @@ export const Products = ({ dataLoader, queryPage, q }: ProductsProps) => {
 
             <div className={productsStyles.stickyMobileContainer}>
               <CategoriesMobile
+                categories={categories}
                 currentPage={+page}
                 setCategory={setCategory}
                 setSearchParams={setSearchParams}
@@ -299,7 +301,7 @@ export const Products = ({ dataLoader, queryPage, q }: ProductsProps) => {
                         isDebouncing={isDeboucing}
                         query={query}
                         setQuery={setQuery}
-                        results={data}
+                        results={data || []}
                       />
 
                       <PaginationProducts
@@ -308,7 +310,7 @@ export const Products = ({ dataLoader, queryPage, q }: ProductsProps) => {
                         itemPage={ITEM_PER_PAGE}
                         setCategory={setCategory}
                         setQuery={setQuery}
-                        totalPages={dataLoader.count / 19}
+                        totalPages={(dataLoader.count || 0) / 19}
                       />
                     </>
                   );
