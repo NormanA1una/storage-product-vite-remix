@@ -1,9 +1,8 @@
 import { defer, LoaderFunctionArgs } from "@remix-run/node";
-import { useLoaderData, useOutletContext } from "@remix-run/react";
+import { useLoaderData } from "@remix-run/react";
+import { HeroCatalog } from "~/layouts/catalog/hero";
 import { Products } from "~/layouts/products";
 import supabase from "~/utils/supabase";
-import qs from "qs";
-import { HeroCatalog } from "~/layouts/catalog/hero";
 
 /* type QS_PRODUCT_TYPE = {
   sort: string[];
@@ -57,7 +56,17 @@ export const loader = async (params: LoaderFunctionArgs) => {
   console.log("✅ GET productos - Query construida, ejecutando...");
 
   try {
-    const dataLoader = await query;
+    const response = await query;
+
+    // Convertir el precio a número y devolver con el tipado corregido
+    const dataLoader = {
+      ...response,
+      data: response.data ? response.data.map((item: any) => ({
+        ...item,
+        price: Number(item.price)
+      })) : null
+    } as import("@supabase/supabase-js").PostgrestSingleResponse<Product[]>;
+
     console.log("✅ GET productos - Respuesta recibida:", {
       count: dataLoader.count,
       dataLength: dataLoader.data?.length || 0,
