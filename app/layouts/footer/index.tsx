@@ -159,7 +159,7 @@ export const Footer = ({ pathNames, contactMedia }: FooterProps) => {
       iconAlt: "Location icon in footer",
     },
     {
-      text: "(+505) 8485 9914",
+      text: "(+505) 7624 2458",
       icoSrc: "/images/phoneIcon.svg",
       iconAlt: "Phone icon in footer",
     },
