@@ -3,7 +3,7 @@ import { defer, LoaderFunctionArgs } from "@remix-run/node";
 import { useLoaderData, useNavigation } from "@remix-run/react";
 import { HeroCatalog } from "~/layouts/catalog/hero";
 import { Products } from "~/layouts/products";
-import supabase from "~/utils/supabase";
+import { catalogo } from "~/utils/catalogo.server";
 
 /* type QS_PRODUCT_TYPE = {
   sort: string[];
@@ -19,8 +19,6 @@ import supabase from "~/utils/supabase";
   };
 }; */
 
-const ITEM_PER_PAGE = 19;
-
 export const loader = async (params: LoaderFunctionArgs) => {
   const requestUrl = params.request.url;
   console.log("🔍 GET productos del catálogo - URL completa:", requestUrl);
@@ -31,10 +29,6 @@ export const loader = async (params: LoaderFunctionArgs) => {
 
   const page = String(Math.max(1, parseInt(new URL(requestUrl).searchParams.get("page") || "1") || 1));
 
-  let from = (parseInt(page) - 1) * ITEM_PER_PAGE;
-
-  let to = from + ITEM_PER_PAGE;
-
   let url = new URL(requestUrl);
 
   let { q } = Object.fromEntries(url.searchParams);
@@ -43,32 +37,13 @@ export const loader = async (params: LoaderFunctionArgs) => {
     category: paramCategory,
     page,
     query: q,
-    pagination: { from, to, itemsPerPage: ITEM_PER_PAGE },
   });
 
-  let query = supabase.from("products").select("*, category:categories(*)", { count: "exact" });
-
-  if (paramCategory) {
-    // If the parameter matches a UUID format we will query by ID, otherwise by Slug
-    const isUUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(paramCategory);
-    if (isUUID) {
-      query = query.eq("category_id", paramCategory);
-    } else {
-      // Using an implicit inner join equivalent
-      query = query.eq("category.slug", paramCategory).not("category", "is", null);
-    }
-  }
-
-  if (q) query = query.ilike("name", `%${q}%`);
-
-  query = query.order("name", { ascending: true }).range(from, to);
-
-  const categoriesQuery = supabase.from("categories").select("*").order("name", { ascending: true });
-
-  console.log("✅ GET productos - Query construida, ejecutando...");
-
   try {
-    const [response, categoriesResponse] = await Promise.all([query, categoriesQuery]);
+    const [response, categoriesResponse] = await Promise.all([
+      catalogo.buscar({ categoria: paramCategory, q, pagina: parseInt(page) }),
+      catalogo.categorias(),
+    ]);
     // Sin esto, una falla de la base se ve como «no hay coincidencias».
     // PGRST103 es una página que no existe: esa sí queda vacía.
     const error = response.error?.code === "PGRST103" ? null : response.error;
@@ -76,15 +51,7 @@ export const loader = async (params: LoaderFunctionArgs) => {
     // Sin categorías todavía se puede comprar.
     if (categoriesResponse.error) console.error("Error fetching categories:", categoriesResponse.error);
 
-    // Convertir el precio a número y devolver con el tipado corregido
-    const dataLoader = {
-      ...response,
-      data: response.data ? response.data.map((item: any) => ({
-        ...item,
-        price: Number(item.price)
-      })) : null
-    } as import("@supabase/supabase-js").PostgrestSingleResponse<Product[]>;
-
+    const dataLoader = response;
     const categories = categoriesResponse.data || [];
 
     console.log("✅ GET productos - Respuesta recibida:", {

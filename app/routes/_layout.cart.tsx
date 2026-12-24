@@ -3,14 +3,11 @@ import { defer, json, useLoaderData, useOutletContext } from "@remix-run/react";
 import { Cart } from "~/layouts/shopping-cart/cart";
 import { HeroCart } from "~/layouts/shopping-cart/hero";
 import { Suggested } from "~/layouts/shopping-cart/suggested";
-import supabase from "~/utils/supabase";
+import { catalogo } from "~/utils/catalogo.server";
 
 export const loader = async (_params: LoaderFunctionArgs) => {
-  let query = supabase.from("products").select().eq("suggested", true);
-  query = query.order("name", { ascending: true });
-
   try {
-    const dataLoader = await query;
+    const dataLoader = await catalogo.sugeridos();
     // La página sigue aunque falle: solo se queda sin esta sección.
     if (dataLoader.error) console.error("Error fetching data:", dataLoader.error);
     return defer({ dataLoader });
