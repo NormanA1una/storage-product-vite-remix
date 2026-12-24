@@ -17,8 +17,9 @@ export const ProductCard = ({
   normalPrice,
   product,
   star,
-  stock,
+  stock: tag,
 }: StarProduct) => {
+  const stock = tag || "Agotado";
   const [quantity, setQuantity] = useState(0);
   const { openToast, setToastContent, setAutoCloseTime, closeToast } =
     useToast();

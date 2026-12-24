@@ -40,6 +40,8 @@ export const Products = ({ dataLoader, queryPage, q, categories }: ProductsProps
     setPage(queryPage);
     let searchParams = new URLSearchParams(location.search);
 
+    // Otra búsqueda empieza en la primera página: en la 5 puede no haber nada.
+    if ((searchParams.get("q") || "") !== debouncedQuery) searchParams.delete("page");
     if (debouncedQuery) {
       searchParams.set("q", debouncedQuery);
     } else {
@@ -305,6 +307,7 @@ export const Products = ({ dataLoader, queryPage, q, categories }: ProductsProps
                       />
 
                       <PaginationProducts
+                        key={page}
                         currentPage={+page}
                         dataLenght={data?.length as number}
                         itemPage={ITEM_PER_PAGE}

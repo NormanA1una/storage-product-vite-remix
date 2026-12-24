@@ -29,7 +29,7 @@ export const loader = async (params: LoaderFunctionArgs) => {
     "category"
   );
 
-  let page = new URL(requestUrl).searchParams.get("page") || "1";
+  const page = String(Math.max(1, parseInt(new URL(requestUrl).searchParams.get("page") || "1") || 1));
 
   let from = (parseInt(page) - 1) * ITEM_PER_PAGE;
 
@@ -72,7 +72,9 @@ export const loader = async (params: LoaderFunctionArgs) => {
     // Sin esto, una falla de la base se ve como «no hay coincidencias».
     // PGRST103 es una página que no existe: esa sí queda vacía.
     const error = response.error?.code === "PGRST103" ? null : response.error;
-    if (error || categoriesResponse.error) throw error || categoriesResponse.error;
+    if (error) throw error;
+    // Sin categorías todavía se puede comprar.
+    if (categoriesResponse.error) console.error("Error fetching categories:", categoriesResponse.error);
 
     // Convertir el precio a número y devolver con el tipado corregido
     const dataLoader = {
