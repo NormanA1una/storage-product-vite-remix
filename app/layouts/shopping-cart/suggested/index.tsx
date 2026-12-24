@@ -115,7 +115,7 @@ export const Suggested = ({ products }: SuggestedProps) => {
                 imgSrc={product.image}
                 imgAlt={product.image_description}
                 promo={product.price_discount > 0}
-                star={product.is_star_product}
+                star={product.start_product}
                 stock={product.tag}
                 product={product.name}
                 normalPrice={product.price}

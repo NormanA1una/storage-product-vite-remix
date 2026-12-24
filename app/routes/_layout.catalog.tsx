@@ -69,6 +69,10 @@ export const loader = async (params: LoaderFunctionArgs) => {
 
   try {
     const [response, categoriesResponse] = await Promise.all([query, categoriesQuery]);
+    // Sin esto, una falla de la base se ve como «no hay coincidencias».
+    // PGRST103 es una página que no existe: esa sí queda vacía.
+    const error = response.error?.code === "PGRST103" ? null : response.error;
+    if (error || categoriesResponse.error) throw error || categoriesResponse.error;
 
     // Convertir el precio a número y devolver con el tipado corregido
     const dataLoader = {

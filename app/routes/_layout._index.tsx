@@ -10,12 +10,14 @@ export const loader = async () => {
   let query = supabase
     .from("products")
     .select()
-    .eq("is_star_product", true)
+    .eq("start_product", true)
     .neq("suggested", true);
   query = query.order("name", { ascending: true });
 
   try {
     const dataLoader = await query;
+    // La página sigue aunque falle: solo se queda sin esta sección.
+    if (dataLoader.error) console.error("Error fetching data:", dataLoader.error);
     return defer({ dataLoader });
   } catch (error) {
     console.error("Error fetching data:", error);

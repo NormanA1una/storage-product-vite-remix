@@ -46,7 +46,7 @@ type Product = {
   status: boolean;
   category_id: string;
   category?: Category;
-  is_star_product: boolean;
+  start_product: boolean;
   price_discount: number;
 };
 

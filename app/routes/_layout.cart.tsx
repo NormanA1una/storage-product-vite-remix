@@ -11,6 +11,8 @@ export const loader = async (_params: LoaderFunctionArgs) => {
 
   try {
     const dataLoader = await query;
+    // La página sigue aunque falle: solo se queda sin esta sección.
+    if (dataLoader.error) console.error("Error fetching data:", dataLoader.error);
     return defer({ dataLoader });
   } catch (error) {
     console.error("Error fetching data:", error);

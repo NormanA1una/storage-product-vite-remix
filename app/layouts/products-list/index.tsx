@@ -97,7 +97,7 @@ export const ProductList = ({ results }: ProductListProps) => {
                   }
                   stock={product.tag}
                   promo={product.price_discount > 1}
-                  star={product.is_star_product}
+                  star={product.start_product}
                 />
               );
             })}
