@@ -4,18 +4,11 @@ import { SocialMedia } from "~/layouts/home/social-media";
 import { StarProducts } from "~/layouts/home/star-products";
 import { TitoSection } from "~/layouts/home/tito";
 import { VisitUs } from "~/layouts/home/visit-us";
-import supabase from "~/utils/supabase";
+import { catalogo } from "~/utils/catalogo.server";
 
 export const loader = async () => {
-  let query = supabase
-    .from("products")
-    .select()
-    .eq("start_product", true)
-    .neq("suggested", true);
-  query = query.order("name", { ascending: true });
-
   try {
-    const dataLoader = await query;
+    const dataLoader = await catalogo.estrellas();
     // La página sigue aunque falle: solo se queda sin esta sección.
     if (dataLoader.error) console.error("Error fetching data:", dataLoader.error);
     return defer({ dataLoader });
